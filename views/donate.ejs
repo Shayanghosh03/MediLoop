@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="font-inter bg-gray-50">
+    <%- include('partials/navbar') %>
+
+    <div class="py-20 px-4">
+        <div class="max-w-2xl mx-auto">
+            <div class="bg-gradient-to-r from-amber-400 to-orange-400 rounded-lg shadow-lg p-8 text-white mb-8">
+                <h1 class="text-4xl font-bold mb-2"><i class="fas fa-heart mr-2"></i>Donate Medicine</h1>
+                <p>Help someone in need by sharing your unused medications</p>
+            </div>
+
+            <div id="verifiedBanner" class="hidden mb-6 rounded-lg border border-green-200 bg-green-50 p-4 text-green-800">
+                <p class="font-semibold"><i class="fas fa-shield-heart mr-2"></i>Verified medicine ready to donate</p>
+                <p id="verifiedBannerText" class="text-sm mt-1"></p>
+            </div>
+
+            <div id="verifiedPopup" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+                <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <p class="text-sm font-semibold uppercase tracking-wide text-green-600">Verification successful</p>
+                            <h2 class="mt-1 text-2xl font-bold text-gray-900">Donate this medicine now</h2>
+                        </div>
+                        <button id="closeVerifiedPopup" class="text-gray-400 hover:text-gray-600" aria-label="Close popup">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    <p id="verifiedPopupText" class="mt-4 text-gray-600"></p>
+                    <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+                        <button id="startDonationBtn" type="button" class="inline-flex flex-1 items-center justify-center rounded-lg bg-amber-500 px-4 py-3 font-semibold text-white hover:bg-amber-600 transition">
+                            <i class="fas fa-heart mr-2"></i>Donate Medicine
+                        </button>
+                        <button id="skipPopupBtn" type="button" class="inline-flex flex-1 items-center justify-center rounded-lg border border-gray-300 px-4 py-3 font-semibold text-gray-700 hover:bg-gray-50 transition">
+                            Continue Later
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <form id="donateForm" class="bg-white rounded-lg shadow-lg p-8 space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Medicine Name *</label>
+                        <input type="text" id="medicineName" name="medicineName" placeholder="e.g., Aspirin 100mg" class="w-full p-3 border border-gray-300 rounded-lg" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Category</label>
+                        <select id="category" name="category" class="w-full p-3 border border-gray-300 rounded-lg">
+                            <option value="general">General</option>
+                            <option value="pain_relief">Pain Relief</option>
+                            <option value="antibiotic">Antibiotic</option>
+                            <option value="vitamins">Vitamins</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Donor Name *</label>
+                        <input type="text" id="donorName" name="donorName" placeholder="Your name" class="w-full p-3 border border-gray-300 rounded-lg" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Contact *</label>
+                        <input type="tel" id="contact" name="contact" placeholder="+91 9876543210" class="w-full p-3 border border-gray-300 rounded-lg" required>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Quantity</label>
+                        <input type="text" id="quantity" name="quantity" placeholder="e.g., 10 tablets" class="w-full p-3 border border-gray-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Expiry Date</label>
+                        <input type="date" id="expiryDate" name="expiryDate" class="w-full p-3 border border-gray-300 rounded-lg">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Location</label>
+                    <input type="text" id="location" name="location" placeholder="City or area" class="w-full p-3 border border-gray-300 rounded-lg">
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Delivery Method</label>
+                    <select id="deliveryMethod" name="deliveryMethod" class="w-full p-3 border border-gray-300 rounded-lg">
+                        <option value="pickup">Pickup</option>
+                        <option value="delivery">Delivery</option>
+                        <option value="both">Both</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Additional Notes</label>
+                    <textarea id="notes" name="notes" placeholder="Any additional information..." rows="4" class="w-full p-3 border border-gray-300 rounded-lg"></textarea>
+                </div>
+
+                <button type="submit" class="w-full bg-amber-500 text-white py-3 rounded-lg font-semibold hover:bg-amber-600 transition">
+                    <i class="fas fa-heart mr-2"></i>Submit Donation
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const verifiedBanner = document.getElementById('verifiedBanner');
+        const verifiedBannerText = document.getElementById('verifiedBannerText');
+        const verifiedPopup = document.getElementById('verifiedPopup');
+        const verifiedPopupText = document.getElementById('verifiedPopupText');
+        const closeVerifiedPopup = document.getElementById('closeVerifiedPopup');
+        const startDonationBtn = document.getElementById('startDonationBtn');
+        const skipPopupBtn = document.getElementById('skipPopupBtn');
+        const medicineNameInput = document.getElementById('medicineName');
+        const donorNameInput = document.getElementById('donorName');
+        const contactInput = document.getElementById('contact');
+        const expiryDateInput = document.getElementById('expiryDate');
+        const verifiedForm = document.getElementById('donateForm');
+
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const queryMedicine = params.get('medicine');
+            const queryVerified = params.get('verified') === '1';
+            const verifiedMedicineRaw = localStorage.getItem('verifiedMedicine');
+            const verifiedMedicine = verifiedMedicineRaw ? JSON.parse(verifiedMedicineRaw) : null;
+
+            const selectedMedicineName = verifiedMedicine?.medicineName || queryMedicine;
+
+            if (selectedMedicineName) {
+                medicineNameInput.value = selectedMedicineName;
+                verifiedBannerText.textContent = `"${selectedMedicineName}" was verified${verifiedMedicine?.status ? ` as ${verifiedMedicine.status}` : ''}. Complete the donation form below and submit to donate it.`;
+                verifiedBanner.classList.remove('hidden');
+                verifiedPopupText.textContent = `"${selectedMedicineName}" is verified and ready to donate. Fill the remaining details, then submit the donation.`;
+                verifiedPopup.classList.remove('hidden');
+            }
+
+            if (queryVerified && !selectedMedicineName) {
+                verifiedBannerText.textContent = 'Verification completed successfully. Complete the donation form below.';
+                verifiedBanner.classList.remove('hidden');
+                verifiedPopupText.textContent = 'Verification completed successfully. Complete the donation form below and submit to donate.';
+                verifiedPopup.classList.remove('hidden');
+            }
+
+            if (verifiedMedicine?.ocrExpiryDate && !expiryDateInput.value) {
+                expiryDateInput.value = verifiedMedicine.ocrExpiryDate;
+            }
+
+            if (verifiedMedicine?.ocrMedicineName && !medicineNameInput.value) {
+                medicineNameInput.value = verifiedMedicine.ocrMedicineName;
+            }
+
+            const loggedInUserRaw = localStorage.getItem('user');
+            const loggedInUser = loggedInUserRaw ? JSON.parse(loggedInUserRaw) : null;
+            if (loggedInUser) {
+                if (!donorNameInput.value) {
+                    donorNameInput.value = [loggedInUser.firstName, loggedInUser.lastName].filter(Boolean).join(' ') || loggedInUser.email || '';
+                }
+                if (!contactInput.value) {
+                    contactInput.value = loggedInUser.phone || '';
+                }
+            }
+        } catch (error) {
+            console.error('Unable to load verified medicine', error);
+        }
+
+        function hidePopup() {
+            verifiedPopup.classList.add('hidden');
+        }
+
+        closeVerifiedPopup?.addEventListener('click', hidePopup);
+        skipPopupBtn?.addEventListener('click', hidePopup);
+        startDonationBtn?.addEventListener('click', () => {
+            hidePopup();
+            verifiedForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            window.setTimeout(() => donorNameInput?.focus(), 350);
+        });
+
+        verifiedPopup?.addEventListener('click', (event) => {
+            if (event.target === verifiedPopup) {
+                hidePopup();
+            }
+        });
+
+        verifiedForm?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const verifiedMedicineRaw = localStorage.getItem('verifiedMedicine');
+            const verifiedMedicine = verifiedMedicineRaw ? JSON.parse(verifiedMedicineRaw) : null;
+            const formData = {
+                medicineName: document.getElementById('medicineName').value,
+                donorName: document.getElementById('donorName').value,
+                contact: document.getElementById('contact').value,
+                category: document.getElementById('category').value,
+                location: document.getElementById('location').value,
+                quantity: document.getElementById('quantity').value,
+                deliveryMethod: document.getElementById('deliveryMethod').value,
+                expiryDate: document.getElementById('expiryDate').value,
+                notes: document.getElementById('notes').value,
+                ocrText: verifiedMedicine?.ocrText || '',
+                ocrMedicineName: verifiedMedicine?.ocrMedicineName || verifiedMedicine?.medicineName || '',
+                ocrBatchNumber: verifiedMedicine?.ocrBatchNumber || '',
+                ocrExpiryDate: verifiedMedicine?.ocrExpiryDate || verifiedMedicine?.expiryDate || '',
+                verificationStatus: verifiedMedicine?.status || '',
+                verifiedAt: verifiedMedicine?.verifiedAt || ''
+            };
+            
+            try {
+                const response = await fetch('/api/medicines', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    window.mediloopStats?.incrementDonation?.();
+                    alert('Donation submitted successfully!');
+                    localStorage.removeItem('verifiedMedicine');
+                    window.location.href = '/';
+                } else {
+                    alert(data.message || 'Donation failed');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+    </script>
+</body>
+</html>

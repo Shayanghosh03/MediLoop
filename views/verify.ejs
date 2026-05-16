@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body class="font-inter bg-gray-50">
+    <%- include('partials/navbar') %>
+
+    <div class="py-20 px-4">
+        <div class="max-w-2xl mx-auto">
+            <div class="bg-gradient-to-r from-green-400 to-blue-500 rounded-lg shadow-lg p-8 text-white mb-8">
+                <h1 class="text-4xl font-bold mb-2"><i class="fas fa-check-circle mr-2"></i>Verify Medicine</h1>
+                <p>Capture a medicine photo and use OCR to help verify the packaging details</p>
+            </div>
+
+            <form id="verifyForm" class="bg-white rounded-lg shadow-lg p-8 space-y-6">
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Medicine to Verify *</label>
+                    <input type="text" id="medicineId" name="medicineId" placeholder="Medicine ID or name" class="w-full p-3 border border-gray-300 rounded-lg" required>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Capture Medicine Photo</label>
+                        <input type="file" id="medicinePhoto" accept="image/*" capture="environment" class="w-full p-3 border border-gray-300 rounded-lg bg-white">
+                        <p class="text-sm text-gray-500 mt-2">Use the camera to capture the medicine label or packaging.</p>
+                    </div>
+                    <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                        <div id="photoPlaceholder" class="h-40 flex items-center justify-center text-gray-400 text-sm text-center">
+                            Photo preview will appear here
+                        </div>
+                        <img id="photoPreview" alt="Medicine preview" class="hidden h-40 w-full object-contain rounded-lg">
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 border border-blue-100 rounded-lg p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-semibold text-blue-800">OCR Scan</h3>
+                            <p class="text-sm text-blue-700">Text extracted from the captured photo will appear below.</p>
+                        </div>
+                        <span id="ocrStatus" class="text-sm font-semibold text-blue-700">Waiting for photo</span>
+                    </div>
+                    <div id="ocrResultBox" class="hidden bg-white rounded-lg border border-blue-100 p-4">
+                        <p class="text-sm text-gray-500 mb-2">Extracted text</p>
+                        <p id="ocrText" class="text-sm text-gray-700 whitespace-pre-wrap"></p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Batch Number</label>
+                    <input type="text" id="batchNumber" name="batchNumber" placeholder="Batch number" class="w-full p-3 border border-gray-300 rounded-lg">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Manufacturer</label>
+                        <input type="text" id="manufacturer" name="manufacturer" placeholder="Manufacturer name" class="w-full p-3 border border-gray-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Expiry Date</label>
+                        <input type="date" id="expiryDate" name="expiryDate" class="w-full p-3 border border-gray-300 rounded-lg">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Verification Remarks</label>
+                    <textarea id="remarks" name="remarks" placeholder="Your verification findings..." rows="4" class="w-full p-3 border border-gray-300 rounded-lg"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Verification Status</label>
+                    <div class="space-y-3">
+                        <label class="flex items-center">
+                            <input type="radio" name="status" value="approved" class="mr-3"> 
+                            <span><i class="fas fa-check-circle text-green-600 mr-2"></i>Approved - Safe to use</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="status" value="caution" class="mr-3">
+                            <span><i class="fas fa-exclamation-circle text-yellow-600 mr-2"></i>Caution - Needs attention</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="status" value="rejected" class="mr-3">
+                            <span><i class="fas fa-times-circle text-red-600 mr-2"></i>Rejected - Not safe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+                    <i class="fas fa-camera-retro mr-2"></i>Verify Medicine
+                </button>
+
+                <div id="verifySuccessBanner" class="hidden rounded-lg border border-green-200 bg-green-50 p-4 text-green-800">
+                    <p class="font-semibold"><i class="fas fa-circle-check mr-2"></i>Verification complete</p>
+                    <p id="verifySuccessText" class="text-sm mt-1"></p>
+                    <a id="donateAfterVerifyBtn" href="/donate" class="inline-flex items-center mt-4 bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700 transition">
+                        <i class="fas fa-heart mr-2"></i>Donate This Medicine
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const medicinePhotoInput = document.getElementById('medicinePhoto');
+        const photoPreview = document.getElementById('photoPreview');
+        const photoPlaceholder = document.getElementById('photoPlaceholder');
+        const ocrStatus = document.getElementById('ocrStatus');
+        const ocrResultBox = document.getElementById('ocrResultBox');
+        const ocrText = document.getElementById('ocrText');
+        const verifySuccessBanner = document.getElementById('verifySuccessBanner');
+        const verifySuccessText = document.getElementById('verifySuccessText');
+        const donateAfterVerifyBtn = document.getElementById('donateAfterVerifyBtn');
+        const returnTarget = new URLSearchParams(window.location.search).get('next') || '/donate';
+        let lastOcrText = '';
+        let extractedDetails = {
+            medicineName: '',
+            batchNumber: '',
+            expiryDate: '',
+            expiryLabel: ''
+        };
+
+        function normalizeText(value) {
+            return (value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        }
+
+        function formatExpiryDate(value) {
+            if (!value) return '';
+            const cleaned = value.replace(/\s+/g, '').trim();
+            const monthYear = cleaned.match(/^(0?[1-9]|1[0-2])[\/-](20\d{2}|\d{2})$/);
+            if (monthYear) {
+                const month = monthYear[1].padStart(2, '0');
+                const year = monthYear[2].length === 2 ? `20${monthYear[2]}` : monthYear[2];
+                const lastDay = new Date(Number(year), Number(month), 0).getDate();
+                return `${year}-${month}-${String(lastDay).padStart(2, '0')}`;
+            }
+
+            const yearMonth = cleaned.match(/^(20\d{2})[\/-](0?[1-9]|1[0-2])$/);
+            if (yearMonth) {
+                const month = yearMonth[2].padStart(2, '0');
+                const lastDay = new Date(Number(yearMonth[1]), Number(month), 0).getDate();
+                return `${yearMonth[1]}-${month}-${String(lastDay).padStart(2, '0')}`;
+            }
+
+            const fullDate = cleaned.match(/^(?:exp|expiry|expires|exp date)?[:\s-]*((?:20\d{2})[\/-](?:0?[1-9]|1[0-2])[\/-](?:0?[1-9]|[12]\d|3[01]))$/i);
+            if (fullDate) {
+                const parts = fullDate[1].split(/[\/-]/);
+                const year = parts[0];
+                const month = parts[1].padStart(2, '0');
+                const day = parts[2].padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+
+            return '';
+        }
+
+        function expiryToLabel(dateValue) {
+            if (!dateValue) return '';
+            const date = new Date(dateValue);
+            if (Number.isNaN(date.getTime())) return '';
+            return date.toLocaleDateString('en-IN', { month: 'short', year: 'numeric', day: '2-digit' });
+        }
+
+        function extractMedicineDetails(text, fallbackName = '') {
+            const lines = (text || '')
+                .split(/\r?\n/)
+                .map(line => line.trim())
+                .filter(Boolean);
+
+            const batchPatterns = [
+                /(?:batch|batch no|batch number|lot|lot no|bn)[:\s-]*([a-z0-9-]+)/i,
+                /\b([a-z]{1,3}\d{3,}[a-z0-9-]*)\b/i
+            ];
+
+            const expiryPatterns = [
+                /(?:exp|expiry|expires|exp date)[:\s-]*([0-3]?\d[\/-](?:20\d{2}|\d{2}))\b/i,
+                /(?:exp|expiry|expires|exp date)[:\s-]*((?:20\d{2})[\/-](?:0?[1-9]|1[0-2]))\b/i,
+                /\b(0?[1-9]|1[0-2])[\/-](20\d{2}|\d{2})\b/
+            ];
+
+            let batchNumber = '';
+            for (const pattern of batchPatterns) {
+                const match = text.match(pattern);
+                if (match?.[1]) {
+                    batchNumber = match[1].toUpperCase();
+                    break;
+                }
+            }
+
+            let expiryDate = '';
+            let expiryLabel = '';
+            for (const pattern of expiryPatterns) {
+                const match = text.match(pattern);
+                if (match) {
+                    expiryDate = formatExpiryDate(match[1] || `${match[2]}/${match[1]}`);
+                    expiryLabel = expiryToLabel(expiryDate);
+                    if (expiryDate) break;
+                }
+            }
+
+            let medicineName = fallbackName.trim();
+            if (!medicineName && lines.length > 0) {
+                const candidate = lines.find(line => !/(exp|expiry|batch|lot|mrp|mfg|manufactur|keep out|store|tablet|capsule|syrup)/i.test(line));
+                medicineName = candidate || lines[0] || '';
+            }
+
+            return { medicineName, batchNumber, expiryDate, expiryLabel };
+        }
+
+        function applyVerificationStatus(verifiedStatus) {
+            const statusInputs = Array.from(document.querySelectorAll('input[name="status"]'));
+            statusInputs.forEach((input) => {
+                input.checked = input.value === verifiedStatus;
+            });
+        }
+
+        function autoSelectStatusFromScan(details, matched) {
+            const expiryValue = details.expiryDate ? new Date(details.expiryDate) : null;
+            const today = new Date();
+            const isExpired = expiryValue ? expiryValue < new Date(today.getFullYear(), today.getMonth(), today.getDate()) : false;
+
+            if (isExpired) return 'rejected';
+            if (matched && details.batchNumber && details.expiryDate) return 'approved';
+            if (matched && (details.batchNumber || details.expiryDate)) return 'caution';
+            return 'caution';
+        }
+
+        function autofillVerificationFields(details, matched) {
+            const medicineInput = document.getElementById('medicineId');
+            const batchInput = document.getElementById('batchNumber');
+            const expiryInput = document.getElementById('expiryDate');
+            const remarksInput = document.getElementById('remarks');
+
+            if (details.medicineName && !medicineInput.value.trim()) {
+                medicineInput.value = details.medicineName;
+            }
+            if (details.batchNumber) {
+                batchInput.value = details.batchNumber;
+            }
+            if (details.expiryDate) {
+                expiryInput.value = details.expiryDate;
+            }
+
+            const remarkParts = [
+                `OCR detected ${details.medicineName || 'the medicine label'}`,
+                details.batchNumber ? `Batch number: ${details.batchNumber}` : 'Batch number not clearly detected',
+                details.expiryLabel ? `Expiry: ${details.expiryLabel}` : 'Expiry date not clearly detected',
+                matched ? 'Medicine name matched the scanned text' : 'Medicine name needs manual review'
+            ];
+
+            remarksInput.value = remarkParts.join('. ');
+            applyVerificationStatus(autoSelectStatusFromScan(details, matched));
+        }
+
+        async function runMedicineOcr(file) {
+            if (!file) return;
+
+            ocrStatus.textContent = 'Scanning...';
+            ocrResultBox.classList.add('hidden');
+
+            const reader = new FileReader();
+            reader.onload = async () => {
+                photoPreview.src = reader.result;
+                photoPreview.classList.remove('hidden');
+                photoPlaceholder.classList.add('hidden');
+
+                try {
+                    const result = await Tesseract.recognize(reader.result, 'eng');
+                    lastOcrText = result.data.text || '';
+                    extractedDetails = extractMedicineDetails(lastOcrText, document.getElementById('medicineId').value);
+                    ocrText.textContent = lastOcrText.trim() || 'No readable text found. Try a clearer photo.';
+                    ocrResultBox.classList.remove('hidden');
+
+                    if (extractedDetails.expiryDate) {
+                        document.getElementById('expiryDate').value = extractedDetails.expiryDate;
+                    }
+                    if (extractedDetails.batchNumber) {
+                        document.getElementById('batchNumber').value = extractedDetails.batchNumber;
+                    }
+                    if (extractedDetails.medicineName && !document.getElementById('medicineId').value.trim()) {
+                        document.getElementById('medicineId').value = extractedDetails.medicineName;
+                    }
+
+                    const medicineName = normalizeText(document.getElementById('medicineId').value);
+                    const scannedText = normalizeText(lastOcrText);
+                    const matched = medicineName && scannedText.includes(medicineName);
+
+                    if (matched) {
+                        ocrStatus.textContent = 'Medicine name matched';
+                        ocrStatus.className = 'text-sm font-semibold text-green-700';
+                    } else if (scannedText.length > 0) {
+                        ocrStatus.textContent = 'Text scanned, please review';
+                        ocrStatus.className = 'text-sm font-semibold text-yellow-700';
+                    } else {
+                        ocrStatus.textContent = 'No text detected';
+                        ocrStatus.className = 'text-sm font-semibold text-red-700';
+                    }
+
+                    autofillVerificationFields(extractedDetails, matched);
+                } catch (error) {
+                    console.error(error);
+                    ocrStatus.textContent = 'OCR failed';
+                    ocrStatus.className = 'text-sm font-semibold text-red-700';
+                    ocrResultBox.classList.remove('hidden');
+                    ocrText.textContent = 'Unable to read the photo. Try better lighting, focus, or a closer image.';
+                }
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        medicinePhotoInput?.addEventListener('change', async (event) => {
+            const file = event.target.files && event.target.files[0];
+            await runMedicineOcr(file);
+        });
+
+        function getSelectedStatus() {
+            const selected = document.querySelector('input[name="status"]:checked');
+            return selected ? selected.value : '';
+        }
+
+        document.getElementById('verifyForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const medicineName = document.getElementById('medicineId').value;
+            if (!medicinePhotoInput?.files?.length) {
+                alert('Please capture a medicine photo first so OCR can verify the packaging.');
+                return;
+            }
+
+            const selectedStatus = getSelectedStatus();
+            if (!selectedStatus) {
+                alert('Please choose a verification status before continuing.');
+                return;
+            }
+
+            const scannedText = normalizeText(lastOcrText);
+            const normalizedMedicine = normalizeText(medicineName);
+            const matched = normalizedMedicine && scannedText.includes(normalizedMedicine);
+
+            if (selectedStatus === 'rejected') {
+                alert('This medicine cannot be donated because it was marked as rejected.');
+                return;
+            }
+
+            const verifiedMedicine = {
+                medicineName: (document.getElementById('medicineId').value || extractedDetails.medicineName || medicineName).trim(),
+                ocrText: lastOcrText,
+                batchNumber: document.getElementById('batchNumber').value.trim(),
+                manufacturer: document.getElementById('manufacturer').value.trim(),
+                expiryDate: document.getElementById('expiryDate').value,
+                remarks: document.getElementById('remarks').value.trim(),
+                status: selectedStatus,
+                matched,
+                ocrMedicineName: extractedDetails.medicineName,
+                ocrBatchNumber: extractedDetails.batchNumber,
+                ocrExpiryDate: extractedDetails.expiryDate,
+                verifiedAt: new Date().toISOString()
+            };
+
+            localStorage.setItem('verifiedMedicine', JSON.stringify(verifiedMedicine));
+
+            verifySuccessText.textContent = matched
+                ? `OCR matched ${verifiedMedicine.medicineName}. You can donate this medicine now.`
+                : `OCR scanned ${verifiedMedicine.medicineName}. You can continue to donation now.`;
+
+            const verifiedReturnUrl = new URL(returnTarget, window.location.origin);
+            verifiedReturnUrl.searchParams.set('verified', '1');
+            verifiedReturnUrl.searchParams.set('medicine', verifiedMedicine.medicineName);
+            donateAfterVerifyBtn.href = verifiedReturnUrl.pathname + verifiedReturnUrl.search;
+            verifySuccessBanner.classList.remove('hidden');
+
+            window.setTimeout(() => {
+                window.location.href = donateAfterVerifyBtn.href;
+            }, 1200);
+        });
+    </script>
+</body>
+</html>

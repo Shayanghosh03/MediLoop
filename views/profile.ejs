@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="font-inter bg-gray-50">
+    <%- include('partials/navbar') %>
+    <div class="max-w-7xl mx-auto px-4 py-2 flex justify-end">
+        <button onclick="logout()" class="bg-red-600 text-white px-4 py-2 rounded-full hover:bg-red-700 transition">
+            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+        </button>
+    </div>
+
+    <div class="py-20 px-4">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-4xl font-bold mb-8"><i class="fas fa-user-circle text-blue-600 mr-2"></i>My Profile</h1>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Profile Card -->
+                <div class="md:col-span-1 bg-white rounded-lg shadow-lg p-6">
+                    <div class="text-center mb-6">
+                        <i class="fas fa-user-circle text-6xl text-blue-600 mb-4"></i>
+                        <h2 id="profileName" class="text-2xl font-bold text-gray-800">User Name</h2>
+                        <p id="profileEmail" class="text-gray-600">user@example.com</p>
+                    </div>
+                    <div class="space-y-3 border-t pt-4">
+                        <div>
+                            <p class="text-gray-600 text-sm">Phone</p>
+                            <p id="profilePhone" class="font-semibold">+91 9876543210</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600 text-sm">Member Since</p>
+                            <p id="profileDate" class="font-semibold">2024</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Stats -->
+                <div class="md:col-span-2 space-y-6">
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="bg-white rounded-lg shadow-lg p-6 text-center">
+                            <i class="fas fa-heart text-3xl text-red-600 mb-2"></i>
+                            <p class="text-gray-600 text-sm">Donations</p>
+                            <p id="donationsCount" class="text-2xl font-bold">0</p>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-lg p-6 text-center">
+                            <i class="fas fa-search text-3xl text-purple-600 mb-2"></i>
+                            <p class="text-gray-600 text-sm">Medicines Found</p>
+                            <p id="foundCount" class="text-2xl font-bold">0</p>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-lg p-6 text-center">
+                            <i class="fas fa-truck text-3xl text-orange-600 mb-2"></i>
+                            <p class="text-gray-600 text-sm">Deliveries</p>
+                            <p id="deliveriesCount" class="text-2xl font-bold">0</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">Quick Actions</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <a href="/verify?next=%2Fdonate" class="bg-amber-500 text-white p-4 rounded-lg text-center hover:bg-amber-600 transition" data-feature-link="donate">
+                                <i class="fas fa-heart mr-2"></i>Donate
+                            </a>
+                            <a href="/find" class="bg-purple-600 text-white p-4 rounded-lg text-center hover:bg-purple-700 transition" data-feature-link="find">
+                                <i class="fas fa-search mr-2"></i>Find
+                            </a>
+                            <a href="/deliver" class="bg-orange-600 text-white p-4 rounded-lg text-center hover:bg-orange-700 transition" data-feature-link="deliver">
+                                <i class="fas fa-truck mr-2"></i>Deliver
+                            </a>
+                            <a href="/verify" class="bg-green-600 text-white p-4 rounded-lg text-center hover:bg-green-700 transition" data-feature-link="verify">
+                                <i class="fas fa-check-circle mr-2"></i>Verify
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function loadProfile() {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!user) {
+                window.location.href = '/login';
+            } else {
+                document.getElementById('profileName').textContent = `${user.firstName} ${user.lastName}`;
+                document.getElementById('profileEmail').textContent = user.email;
+                document.getElementById('profilePhone').textContent = user.phone;
+            }
+
+            const stats = window.mediloopStats?.get?.() || { donations: 0, medicinesFound: 0, deliveries: 0 };
+            document.getElementById('donationsCount').textContent = stats.donations || 0;
+            document.getElementById('foundCount').textContent = stats.medicinesFound || 0;
+            document.getElementById('deliveriesCount').textContent = stats.deliveries || 0;
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = '/';
+        }
+
+        document.querySelectorAll('[data-feature-link]').forEach((link) => {
+            link.addEventListener('click', (event) => {
+                const user = localStorage.getItem('user');
+                if (!user) {
+                    event.preventDefault();
+                    const feature = link.dataset.featureLink;
+                    if (feature === 'donate') {
+                        window.location.href = '/login?next=' + encodeURIComponent('/verify?next=%2Fdonate');
+                    } else {
+                        window.location.href = '/login?next=' + encodeURIComponent('/' + feature);
+                    }
+                }
+            });
+        });
+
+        loadProfile();
+    </script>
+</body>
+</html>

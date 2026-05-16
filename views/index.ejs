@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<body class="font-inter">
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="fixed inset-0 bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 flex items-center justify-center z-50">
+        <div class="text-center">
+            <div class="mb-8">
+                <i class="fas fa-pills text-8xl text-amber-400 animate-bounce"></i>
+            </div>
+            <h1 class="text-5xl font-bold text-white mb-4">MediLoop</h1>
+            <div class="w-12 h-12 border-4 border-white border-t-amber-400 rounded-full animate-spin mx-auto"></div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="mainContent" class="hidden">
+        <!-- Navigation -->
+        <%- include('partials/navbar') %>
+
+        <!-- Hero Section -->
+        <section id="home" class="hero bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 text-white py-20 px-4">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h1 class="text-5xl md:text-6xl font-bold mb-6">MediLoop<br><span class="text-amber-400">Medication Sharing</span></h1>
+                        <p class="text-lg text-gray-100 mb-8">Connecting communities to share and donate unused medications, making healthcare accessible to everyone.</p>
+                        <div class="flex flex-wrap gap-4">
+                            <a href="/verify?next=%2Fdonate" class="btn bg-amber-400 text-gray-900 px-6 py-3 rounded-full font-semibold hover:bg-amber-300 transition">
+                                <i class="fas fa-heart mr-2"></i>Donate Medication
+                            </a>
+                            <a href="/find" class="btn bg-white text-blue-600 px-6 py-3 rounded-full font-semibold hover:bg-gray-100 transition">
+                                <i class="fas fa-search mr-2"></i>Find Medication
+                            </a>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <i class="fas fa-pills text-9xl text-amber-400 opacity-80"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="bg-gray-50 py-16 px-4">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <h3 class="text-4xl font-bold text-blue-600 mb-2">5,143+</h3>
+                    <p class="text-gray-600">Medications Donated</p>
+                </div>
+                <div class="text-center">
+                    <h3 class="text-4xl font-bold text-green-600 mb-2">1,241+</h3>
+                    <p class="text-gray-600">Families Helped</p>
+                </div>
+                <div class="text-center">
+                    <h3 class="text-4xl font-bold text-purple-600 mb-2">48+</h3>
+                    <p class="text-gray-600">Communities Served</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-20 px-4">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-4xl font-bold text-center mb-12">About MediLoop</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                    <div class="bg-white p-8 rounded-lg shadow-lg hover:shadow-xl transition">
+                        <i class="fas fa-shield-alt text-4xl text-blue-600 mb-4"></i>
+                        <h3 class="text-xl font-semibold mb-2">Safe & Secure</h3>
+                        <p class="text-gray-600">All medications are verified and properly stored</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-lg shadow-lg hover:shadow-xl transition">
+                        <i class="fas fa-handshake text-4xl text-green-600 mb-4"></i>
+                        <h3 class="text-xl font-semibold mb-2">Community Driven</h3>
+                        <p class="text-gray-600">Built on trust and mutual support</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-lg shadow-lg hover:shadow-xl transition">
+                        <i class="fas fa-leaf text-4xl text-purple-600 mb-4"></i>
+                        <h3 class="text-xl font-semibold mb-2">Eco Friendly</h3>
+                        <p class="text-gray-600">Reduces medication waste</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="bg-gray-50 py-20 px-4">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-4xl font-bold text-center mb-12">Features</h2>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <a href="/verify?next=%2Fdonate" class="bg-white p-6 rounded-lg shadow-lg text-center hover:shadow-xl transition">
+                        <i class="fas fa-upload text-4xl text-blue-600 mb-4"></i>
+                        <h3 class="text-lg font-semibold mb-2">1. Donate</h3>
+                        <p class="text-gray-600 text-sm">Share your unused medications</p>
+                    </a>
+                    <a href="/verify" class="bg-white p-6 rounded-lg shadow-lg text-center hover:shadow-xl transition">
+                        <i class="fas fa-check-circle text-4xl text-green-600 mb-4"></i>
+                        <h3 class="text-lg font-semibold mb-2">2. Verify</h3>
+                        <p class="text-gray-600 text-sm">We verify safety and authenticity</p>
+                    </a>
+                    <a href="/find" class="bg-white p-6 rounded-lg shadow-lg text-center hover:shadow-xl transition">
+                        <i class="fas fa-search text-4xl text-purple-600 mb-4"></i>
+                        <h3 class="text-lg font-semibold mb-2">3. Find</h3>
+                        <p class="text-gray-600 text-sm">Search available medications</p>
+                    </a>
+                    <a href="/deliver" class="bg-white p-6 rounded-lg shadow-lg text-center hover:shadow-xl transition">
+                        <i class="fas fa-truck text-4xl text-orange-600 mb-4"></i>
+                        <h3 class="text-lg font-semibold mb-2">4. Deliver</h3>
+                        <p class="text-gray-600 text-sm">Safe delivery to those in need</p>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-20 px-4">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-4xl font-bold text-center mb-12">Get in Touch</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                    <div class="space-y-4">
+                        <div class="flex items-start space-x-4">
+                            <i class="fas fa-envelope text-2xl text-blue-600 mt-1"></i>
+                            <div>
+                                <h4 class="font-semibold">Email</h4>
+                                <p class="text-gray-600">info@mediloop.org</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <i class="fas fa-phone text-2xl text-blue-600 mt-1"></i>
+                            <div>
+                                <h4 class="font-semibold">Phone</h4>
+                                <p class="text-gray-600">+91 96414037781</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <i class="fas fa-map-marker-alt text-2xl text-blue-600 mt-1"></i>
+                            <div>
+                                <h4 class="font-semibold">Office</h4>
+                                <p class="text-gray-600">IISER Kolkata, APC Lecture Hall</p>
+                            </div>
+                        </div>
+                    </div>
+                    <form id="contactForm" class="bg-white p-8 rounded-lg shadow-lg">
+                        <input type="text" placeholder="Your Name" class="w-full mb-4 p-3 border rounded-lg focus:outline-none focus:border-blue-600" required>
+                        <input type="email" placeholder="Your Email" class="w-full mb-4 p-3 border rounded-lg focus:outline-none focus:border-blue-600" required>
+                        <textarea placeholder="Your Message" rows="5" class="w-full mb-4 p-3 border rounded-lg focus:outline-none focus:border-blue-600" required></textarea>
+                        <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition font-semibold">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-gray-800 text-white py-12 px-4">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                    <div>
+                        <div class="flex items-center space-x-2 mb-4">
+                            <i class="fas fa-pills text-2xl text-amber-400"></i>
+                            <span class="text-xl font-bold">MediLoop</span>
+                        </div>
+                        <p class="text-gray-400">Making healthcare accessible through community support.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold mb-4">Quick Links</h4>
+                        <ul class="space-y-2 text-gray-400">
+                            <li><a href="#home" class="hover:text-amber-400 transition">Home</a></li>
+                            <li><a href="#about" class="hover:text-amber-400 transition">About</a></li>
+                            <li><a href="#features" class="hover:text-amber-400 transition">Features</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold mb-4">Services</h4>
+                        <ul class="space-y-2 text-gray-400">
+                            <li><a href="/verify?next=%2Fdonate" class="hover:text-amber-400 transition">Donate</a></li>
+                            <li><a href="/find" class="hover:text-amber-400 transition">Find Medication</a></li>
+                            <li><a href="/verify" class="hover:text-amber-400 transition">Verify</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold mb-4">Contact</h4>
+                        <p class="text-gray-400">Email: info@mediloop.org</p>
+                        <p class="text-gray-400">Phone: +91 6289156656</p>
+                    </div>
+                </div>
+                <div class="border-t border-gray-700 pt-8 text-center text-gray-400">
+                    <p>&copy; 2026 MediLoop. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Loading screen logic
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').style.display = 'none';
+                document.getElementById('mainContent').classList.remove('hidden');
+            }, 1500);
+        });
+
+        // mobile menu is handled by shared navbar script
+    </script>
+</body>
+</html>

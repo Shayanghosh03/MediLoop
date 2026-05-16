@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="font-inter bg-gray-50">
+    <%- include('partials/navbar') %>
+
+    <div class="py-20 px-4">
+        <div class="max-w-6xl mx-auto">
+            <h1 class="text-4xl font-bold mb-4"><i class="fas fa-search text-purple-600 mr-2"></i>Find Medicine</h1>
+            <p class="text-gray-600 mb-8">Search for available medications</p>
+
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+                <form id="searchForm" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <input type="text" id="q" name="q" placeholder="Search medicine..." class="p-3 border border-gray-300 rounded-lg">
+                    <select id="category" name="category" class="p-3 border border-gray-300 rounded-lg">
+                        <option value="all">All Categories</option>
+                        <option value="general">General</option>
+                        <option value="pain_relief">Pain Relief</option>
+                        <option value="antibiotic">Antibiotic</option>
+                    </select>
+                    <input type="text" id="location" name="location" placeholder="Location..." class="p-3 border border-gray-300 rounded-lg">
+                    <button type="submit" class="bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition">
+                        <i class="fas fa-search mr-2"></i>Search
+                    </button>
+                </form>
+            </div>
+
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+                <div class="bg-blue-50 border border-blue-100 rounded-lg px-4 py-3 text-blue-800">
+                    <span class="font-semibold">Cart:</span>
+                    <span id="cartCount" class="ml-1">0</span> medicine(s) selected
+                </div>
+                <button id="deliverCartBtn" type="button" class="hidden md:inline-flex items-center justify-center bg-purple-600 text-white px-5 py-3 rounded-lg font-semibold hover:bg-purple-700 transition">
+                    <i class="fas fa-truck mr-2"></i>Deliver Cart
+                </button>
+            </div>
+
+            <div id="medicinesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="text-center py-12">
+                    <i class="fas fa-search text-4xl text-gray-400 mb-4"></i>
+                    <p class="text-gray-500">Search to find available medicines</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getCart() {
+            try {
+                return JSON.parse(localStorage.getItem('medicineCart') || '[]');
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function setCart(cart) {
+            localStorage.setItem('medicineCart', JSON.stringify(cart));
+            updateCartCount();
+        }
+
+        function updateCartCount() {
+            const cartCount = document.getElementById('cartCount');
+            const cart = getCart();
+            cartCount.textContent = cart.length;
+        }
+
+        function addToCart(med) {
+            const cart = getCart();
+            const exists = cart.some(item => item._id === med._id);
+            if (!exists) {
+                cart.push(med);
+                setCart(cart);
+                alert(`${med.medicineName} added to cart.`);
+            } else {
+                alert('This medicine is already in your cart.');
+            }
+        }
+
+        function directDeliver(med) {
+            const params = new URLSearchParams({
+                medicine: med.medicineName,
+                fromLocation: med.location || '',
+                toLocation: document.getElementById('location').value || ''
+            });
+
+            window.location.href = `/deliver?${params.toString()}`;
+        }
+
+        let loadMedicines = async (params = {}, shouldCountSearch = false) => {
+            try {
+                const queryString = new URLSearchParams(params).toString();
+                const response = await fetch(`/api/medicines?${queryString}`);
+                const data = await response.json();
+                
+                const container = document.getElementById('medicinesContainer');
+                if (data.data && data.data.length > 0) {
+                    if (shouldCountSearch) {
+                        window.mediloopStats?.incrementFound?.();
+                    }
+                    container.innerHTML = data.data.map(med => `
+                        <div class="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition">
+                            <h3 class="text-xl font-bold text-gray-800 mb-2">${med.medicineName}</h3>
+                            <p class="text-gray-600 mb-4"><i class="fas fa-user mr-2"></i>${med.donorName}</p>
+                            <div class="space-y-2 mb-4">
+                                <p><strong>Category:</strong> ${med.category}</p>
+                                <p><strong>Quantity:</strong> ${med.quantity}</p>
+                                <p><strong>Location:</strong> ${med.location}</p>
+                                <p><strong>Delivery:</strong> ${med.deliveryMethod}</p>
+                            </div>
+                            <div class="flex items-center space-x-2 text-blue-600">
+                                <i class="fas fa-phone"></i>
+                                <span>${med.contact}</span>
+                            </div>
+                            <div class="mt-6 grid grid-cols-2 gap-3">
+                                <button type="button" class="bg-amber-500 text-white py-2 rounded-lg font-semibold hover:bg-amber-600 transition" onclick='addToCart(${JSON.stringify(med).replace(/'/g, "&apos;")})'>
+                                    <i class="fas fa-cart-plus mr-2"></i>Add to Cart
+                                </button>
+                                <button type="button" class="bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 transition" onclick='directDeliver(${JSON.stringify(med).replace(/'/g, "&apos;")})'>
+                                    <i class="fas fa-truck mr-2"></i>Direct Deliver
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<div class="col-span-full text-center py-12"><p class="text-gray-500">No medicines found</p></div>';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        };
+
+        document.getElementById('searchForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const params = {
+                q: document.getElementById('q').value,
+                category: document.getElementById('category').value,
+                location: document.getElementById('location').value
+            };
+            loadMedicines(params, true);
+        });
+
+        document.getElementById('deliverCartBtn')?.addEventListener('click', () => {
+            const cart = getCart();
+            if (!cart.length) {
+                alert('Your cart is empty. Add a medicine first.');
+                return;
+            }
+
+            const firstItem = cart[0];
+            const params = new URLSearchParams({
+                medicine: firstItem.medicineName,
+                fromLocation: firstItem.location || '',
+                toLocation: document.getElementById('location').value || ''
+            });
+
+            window.location.href = `/deliver?${params.toString()}`;
+        });
+
+        // Load all medicines on page load
+        updateCartCount();
+        loadMedicines();
+    </script>
+</body>
+</html>
